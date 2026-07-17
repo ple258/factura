@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es-EC">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factura Social · El Costo Real de la Corrupción</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="app">
+
+    <header class="app-header">
+      <h1>Factura Social</h1>
+      <p class="app-subtitle">El costo real de la corrupción en Ecuador</p>
+    </header>
+
+    <section class="input-panel" aria-label="Ingreso de monto desviado">
+      <label for="monto" class="input-label">¿Cuánto dinero se desvió? (USD)</label>
+      <input
+        type="number"
+        id="monto"
+        class="monto-input"
+        inputmode="decimal"
+        min="1"
+        step="0.01"
+        placeholder="0.00"
+        autocomplete="off"
+      >
+      <button id="btnCalcular" class="btn-calcular" type="button">IMPRIMIR FACTURA</button>
+      <p id="errorMsg" class="error-msg" hidden>Ingresa un monto válido mayor a $1.00 USD.</p>
+    </section>
+
+    <section id="ticketWrap" class="ticket-wrap" hidden>
+      <div id="ticket" class="ticket">
+        <div class="ticket-notch ticket-notch--top"></div>
+
+        <div class="ticket-body">
+
+          <div class="ticket-center">
+            <div class="ticket-logo">⚖ FACTURA SOCIAL ⚖</div>
+            <div class="ticket-small">R.U.C. CORRUPCIÓN: 0001-DESVIO-001</div>
+            <div class="ticket-small">CLIENTE: PUEBLO ECUATORIANO</div>
+            <div class="ticket-small" id="ticketFecha"></div>
+          </div>
+
+          <div class="ticket-divider" data-label="· · ·"></div>
+
+          <div class="ticket-line ticket-line--big">
+            <span>MONTO DESVIADO</span>
+            <span id="ticketMonto">$0.00</span>
+          </div>
+          <div class="ticket-line">
+            <span>NIVEL DE IMPACTO</span>
+            <span id="ticketRango">-</span>
+          </div>
+
+          <div class="ticket-divider" data-label="LO QUE EL PUEBLO PIERDE"></div>
+          <div id="listaPueblo" class="ticket-list"></div>
+
+          <div class="ticket-divider" data-label="LO QUE EL CORRUPTO GANA"></div>
+          <div id="listaCorrupto" class="ticket-list"></div>
+
+          <div class="ticket-divider" data-label="NOTA"></div>
+          <p id="ticketNota" class="ticket-nota"></p>
+
+          <div id="depreciacionBox" class="ticket-depreciacion" hidden>
+            <p id="ticketDepreciacion"></p>
+          </div>
+
+          <div class="ticket-divider" data-label="· · ·"></div>
+
+          <div class="ticket-center ticket-footer">
+            <div class="ticket-small">ESTE DOCUMENTO NO ES DEDUCIBLE</div>
+            <div class="ticket-small">DE IMPUESTOS. ES DEDUCIBLE DE</div>
+            <div class="ticket-small">TU CONFIANZA EN EL ESTADO.</div>
+            <div class="ticket-barcode" aria-hidden="true"></div>
+            <div class="ticket-small">#NoMasImpunidad</div>
+          </div>
+
+        </div>
+
+        <div class="ticket-notch ticket-notch--bottom"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

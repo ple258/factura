@@ -1,0 +1,300 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --page-bg: #e5e1d8;
+  --paper-bg: #fdfbf3;
+  --ink: #2a2a2a;
+  --ink-soft: #6b6b63;
+  --accent: #b3261e;
+  --accent-dark: #7a1a15;
+  --line: #c9c4b4;
+  --font-mono: 'Space Mono', 'Courier New', Courier, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page-bg);
+  font-family: var(--font-mono);
+  color: var(--ink);
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px 60px;
+}
+
+.app {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ---------- Header ---------- */
+
+.app-header {
+  text-align: center;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.03em;
+}
+
+.app-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Input panel ---------- */
+
+.input-panel {
+  width: 100%;
+  background: var(--paper-bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-label {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.monto-input {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px 8px;
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  width: 100%;
+}
+
+.monto-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn-calcular {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 14px 12px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-calcular:hover {
+  background: var(--accent-dark);
+}
+
+.btn-calcular:active {
+  transform: scale(0.98);
+}
+
+.error-msg {
+  color: var(--accent);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ---------- Ticket wrapper / print animation ---------- */
+
+.ticket-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.ticket {
+  width: 100%;
+  transform-origin: top center;
+  animation: imprimir 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes imprimir {
+  0% {
+    transform: scaleY(0.15) translateY(-12px);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ---------- Serrated / notched edges ---------- */
+
+.ticket-notch {
+  height: 12px;
+  background:
+    linear-gradient(-45deg, var(--page-bg) 8px, transparent 0),
+    linear-gradient(45deg, var(--page-bg) 8px, transparent 0);
+  background-size: 16px 16px;
+  background-repeat: repeat-x;
+}
+
+.ticket-notch--top {
+  background-position: top left;
+  background-color: var(--paper-bg);
+}
+
+.ticket-notch--bottom {
+  background-position: bottom left;
+  background-color: var(--paper-bg);
+  transform: rotate(180deg);
+}
+
+/* ---------- Ticket body ---------- */
+
+.ticket-body {
+  background: var(--paper-bg);
+  padding: 18px 20px 26px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.ticket-center {
+  text-align: center;
+}
+
+.ticket-logo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ticket-small {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.ticket-divider {
+  position: relative;
+  text-align: center;
+  margin: 16px 0 10px;
+  border-top: 1px dashed var(--line);
+  height: 0;
+}
+
+.ticket-divider::after {
+  content: attr(data-label);
+  position: relative;
+  top: -9px;
+  background: var(--paper-bg);
+  padding: 0 8px;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.ticket-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  padding: 2px 0;
+}
+
+.ticket-line--big {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ticket-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ticket-item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.ticket-item-detail {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+}
+
+.ticket-item--narrative {
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.ticket-nota {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.ticket-depreciacion {
+  margin-top: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  padding: 10px;
+  background: #fdf0ef;
+}
+
+.ticket-depreciacion p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.ticket-footer {
+  margin-top: 4px;
+}
+
+.ticket-barcode {
+  margin: 10px auto 6px;
+  height: 34px;
+  width: 80%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0px,
+    var(--ink) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width: 480px) {
+  .app-header h1 {
+    font-size: 1.9rem;
+  }
+}
