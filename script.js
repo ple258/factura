@@ -48,6 +48,72 @@ function fechaActual() {
   return `FECHA: ${fecha}  ${hora}`;
 }
 
+function capitalizar(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// ============================================================
+// Catálogo completo de equivalencias (para "más opciones")
+// ============================================================
+
+const PUEBLO_ITEMS = [
+  { key: 'vacuna', costo: COSTO_VACUNA, singular: 'vacuna del esquema básico (MSP)', plural: 'vacunas del esquema básico (MSP)' },
+  { key: 'kit', costo: COSTO_KIT_ESCOLAR, singular: 'kit escolar (Min. de Educación)', plural: 'kits escolares (Min. de Educación)' },
+  { key: 'chaleco', costo: COSTO_CHALECO, singular: 'chaleco antibalas III-A (Policía Nacional)', plural: 'chalecos antibalas III-A (Policía Nacional)' },
+  { key: 'quimio', costo: COSTO_QUIMIO, singular: 'sesión de quimioterapia hospitalaria (SOLCA)', plural: 'sesiones de quimioterapia hospitalaria (SOLCA)' },
+  { key: 'asfalto', costo: COSTO_ASFALTO_KM, singular: 'Km de asfaltado estructural (MTOP)', plural: 'Km de asfaltado estructural (MTOP)' },
+  { key: 'centro', costo: COSTO_CENTRO_SALUD, singular: 'Centro de Salud Tipo B completo', plural: 'Centros de Salud Tipo B completos' },
+];
+
+const CORRUPTO_ITEMS = [
+  { key: 'autoBajo', costo: VEHI_PERFIL_BAJO, singular: 'auto de perfil bajo para testaferro', plural: 'autos de perfil bajo para testaferros' },
+  { key: 'entradaDepa', costo: INM_ENTRADA_DEPA, singular: 'entrada de departamento en planos', plural: 'entradas de departamento en planos' },
+  { key: 'autoMedia', costo: VEHI_GAMA_MEDIA, singular: 'camioneta comercial gama media', plural: 'camionetas comerciales gama media' },
+  { key: 'terreno', costo: INM_TERRENO_URB, singular: 'terreno en urbanización privada', plural: 'terrenos en urbanización privada' },
+  { key: 'autoAlta', costo: VEHI_GAMA_ALTA, singular: 'camioneta/SUV premium (gama alta)', plural: 'camionetas/SUV premium (gama alta)' },
+  { key: 'blindado', costo: VEHI_BLINDADO, singular: 'SUV con blindaje balístico completo', plural: 'SUVs con blindaje balístico completo' },
+  { key: 'depaLujo', costo: INM_DEPA_LUJO, singular: 'departamento de lujo frente al mar', plural: 'departamentos de lujo frente al mar' },
+  { key: 'mansion', costo: INM_MANSION, singular: 'mansión en Cumbayá/Samborondón', plural: 'mansiones en Cumbayá/Samborondón' },
+];
+
+function formatearPorcentaje(pct) {
+  if (pct < 0.01) return null;
+  if (pct < 1) return `${pct.toFixed(2)}%`;
+  return `${pct.toFixed(1)}%`;
+}
+
+function equivalenciaItem(monto, item) {
+  const cantidad = Math.floor(monto / item.costo);
+
+  if (cantidad >= 1) {
+    return {
+      label: capitalizar(cantidad === 1 ? item.singular : item.plural),
+      valor: `${num(cantidad)} unidad(es)`,
+      detalle: `${num(cantidad)} × ${money(item.costo)}`,
+    };
+  }
+
+  const pctStr = formatearPorcentaje((monto / item.costo) * 100);
+  if (pctStr === null) return null;
+
+  return {
+    label: capitalizar(item.singular),
+    valor: pctStr,
+    detalle: `${money(monto)} / ${money(item.costo)}`,
+  };
+}
+
+function masEquivalencias(monto, items, excluir) {
+  const extras = items
+    .filter((item) => !excluir.includes(item.key))
+    .map((item) => equivalenciaItem(monto, item))
+    .filter(Boolean);
+
+  if (extras.length === 0) return [];
+
+  return [{ subheader: 'Más equivalencias' }, ...extras];
+}
+
 // ============================================================
 // Algoritmo de segmentación progresiva
 // ============================================================
@@ -68,20 +134,26 @@ function calcularFactura(monto) {
 function calcularRango1(monto) {
   const vacunas = Math.floor(monto / COSTO_VACUNA);
 
+  const pueblo = [
+    {
+      label: 'Vacunas del esquema básico (MSP)',
+      valor: `${num(vacunas)} dosis`,
+      detalle: `${num(vacunas)} × ${money(COSTO_VACUNA)}`,
+    },
+    ...masEquivalencias(monto, PUEBLO_ITEMS, ['vacuna']),
+  ];
+
+  const corrupto = [
+    {
+      narrativa: 'Alcanza para mantenimiento mecánico, accesorios innecesarios y tanqueo de combustible premium durante todo un año.',
+    },
+    ...masEquivalencias(monto, CORRUPTO_ITEMS, []),
+  ];
+
   return {
     rango: 'RANGO 1 · MICRO-CORRUPCIÓN',
-    pueblo: [
-      {
-        label: 'Vacunas del esquema básico (MSP)',
-        valor: `${num(vacunas)} dosis`,
-        detalle: `${num(vacunas)} × ${money(COSTO_VACUNA)}`,
-      },
-    ],
-    corrupto: [
-      {
-        narrativa: 'Alcanza para mantenimiento mecánico, accesorios innecesarios y tanqueo de combustible premium durante todo un año.',
-      },
-    ],
+    pueblo,
+    corrupto,
     nota: 'El daño silencioso: los desvíos de "caja chica" en gobiernos locales rara vez se investigan, pero se acumulan mes a mes hasta volverse invisibles.',
   };
 }
@@ -90,22 +162,28 @@ function calcularRango2(monto) {
   const kits = Math.floor(monto / COSTO_KIT_ESCOLAR);
   const autos = Math.floor(monto / VEHI_PERFIL_BAJO);
 
+  const pueblo = [
+    {
+      label: 'Kits escolares (Ministerio de Educación)',
+      valor: `${num(kits)} niños`,
+      detalle: `${num(kits)} × ${money(COSTO_KIT_ESCOLAR)}`,
+    },
+    ...masEquivalencias(monto, PUEBLO_ITEMS, ['kit']),
+  ];
+
+  const corrupto = [
+    {
+      label: 'Autos de perfil bajo a nombre de terceros',
+      valor: `${num(autos)} unidad(es)`,
+      detalle: `${num(autos)} × ${money(VEHI_PERFIL_BAJO)}`,
+    },
+    ...masEquivalencias(monto, CORRUPTO_ITEMS, ['autoBajo']),
+  ];
+
   return {
     rango: 'RANGO 2 · GASTOS INFLADOS',
-    pueblo: [
-      {
-        label: 'Kits escolares (Ministerio de Educación)',
-        valor: `${num(kits)} niños`,
-        detalle: `${num(kits)} × ${money(COSTO_KIT_ESCOLAR)}`,
-      },
-    ],
-    corrupto: [
-      {
-        label: 'Autos de perfil bajo a nombre de terceros',
-        valor: `${num(autos)} unidad(es)`,
-        detalle: `${num(autos)} × ${money(VEHI_PERFIL_BAJO)}`,
-      },
-    ],
+    pueblo,
+    corrupto,
     nota: 'Mientras los subcentros de salud carecen de papelería básica, el entorno del funcionario asegura su movilidad privada.',
   };
 }
@@ -152,6 +230,9 @@ function calcularRango3(monto) {
     });
   }
 
+  pueblo.push(...masEquivalencias(monto, PUEBLO_ITEMS, ['chaleco', 'asfalto']));
+  corrupto.push(...masEquivalencias(monto, CORRUPTO_ITEMS, ['autoMedia', 'entradaDepa', 'terreno']));
+
   return {
     rango: 'RANGO 3 · CONTRATOS LOCALES Y CONSULTORÍAS',
     pueblo,
@@ -183,15 +264,20 @@ function calcularRango4(monto) {
     });
   }
 
+  corrupto.push(...masEquivalencias(monto, CORRUPTO_ITEMS, ['depaLujo', 'autoAlta']));
+
+  const pueblo = [
+    {
+      label: 'Kilómetros de asfaltado vial estructural (MTOP)',
+      valor: `${num(km)} Km`,
+      detalle: `${num(km)} × ${money(COSTO_ASFALTO_KM)}`,
+    },
+    ...masEquivalencias(monto, PUEBLO_ITEMS, ['asfalto']),
+  ];
+
   return {
     rango: 'RANGO 4 · LICITACIONES MEDIANAS',
-    pueblo: [
-      {
-        label: 'Kilómetros de asfaltado vial estructural (MTOP)',
-        valor: `${num(km)} Km`,
-        detalle: `${num(km)} × ${money(COSTO_ASFALTO_KM)}`,
-      },
-    ],
+    pueblo,
     corrupto,
     nota: 'Las segundas residencias vacacionales privadas aumentan mientras las carreteras provinciales de conexión colapsan por falta de presupuesto.',
   };
@@ -225,6 +311,8 @@ function calcularRango5(monto) {
     detalle: `${money(centros > 0 ? remanenteSalud : monto)} / ${money(COSTO_QUIMIO)}`,
   });
 
+  pueblo.push(...masEquivalencias(monto, PUEBLO_ITEMS, ['centro', 'quimio']));
+
   const corrupto = [
     {
       label: 'Mansiones en Cumbayá / Samborondón',
@@ -241,6 +329,7 @@ function calcularRango5(monto) {
       valor: money(offshore),
       detalle: 'Paraísos fiscales',
     },
+    ...masEquivalencias(monto, CORRUPTO_ITEMS, ['mansion', 'blindado']),
   ];
 
   return {
@@ -257,6 +346,13 @@ function calcularRango5(monto) {
 // ============================================================
 
 function renderItem(item) {
+  if (item.subheader) {
+    const sub = document.createElement('div');
+    sub.className = 'ticket-sublabel';
+    sub.textContent = `· ${item.subheader} ·`;
+    return sub;
+  }
+
   const wrap = document.createElement('div');
   wrap.className = 'ticket-item';
 

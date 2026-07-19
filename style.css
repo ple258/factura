@@ -248,6 +248,14 @@ body {
   color: var(--ink-soft);
 }
 
+.ticket-sublabel {
+  text-align: center;
+  font-size: 0.68rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin: 6px 0 2px;
+}
+
 .ticket-item--narrative {
   font-size: 0.8rem;
   font-style: italic;
